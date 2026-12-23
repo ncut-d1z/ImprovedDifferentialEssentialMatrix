@@ -11,8 +11,8 @@ from experiments.run import LEVELS, save_table
 from experiments.metrics import angle
 from experiments.model import HALF, NEAR, FAR, CENTER, RATE, N_POINTS, AXES
 
-SEED = 37051
-N_CAL = 240000
+SEED = 49711
+N_CAL = 600000
 BATCH = 1000
 
 
@@ -40,9 +40,10 @@ def observe(rng, d, w, ratio, sigma):
 
 
 def random_batch(rng, mode):
-    d = directions(rng,BATCH,mode=="mixture")
-    w = directions(rng,BATCH,mode=="mixture")
+    d = directions(rng,BATCH,mode in ("mixture","calibration"))
+    w = directions(rng,BATCH,mode in ("mixture","calibration"))
     r = (rng.choice([1.,5.],size=BATCH) if mode=="mixture"
+         else np.exp(rng.uniform(np.log(.8),np.log(6.),size=BATCH)) if mode=="calibration"
          else np.full(BATCH,float(mode)))
     sigma = rng.choice(LEVELS[1:],size=BATCH)
     return d,*observe(rng,d,w,r,sigma)
@@ -53,11 +54,11 @@ def calibrate(out):
     groups,e0,es = [],[],[]
     status = Counter()
     for _ in range(N_CAL//BATCH):
-        truth,q,u = random_batch(rng,"mixture")
+        truth,q,u = random_batch(rng,"calibration")
         pairs,s,_ = paired(q,u)
         status.update(s.tolist())
         ok = s == "ok"
-        basis,delta,idx = describe(pairs[ok],u[ok])
+        basis,delta,idx = describe(pairs[ok],q[ok],u[ok])
         a = -log_at(pairs[ok,0],truth[ok],basis)
         e0.append(a)
         es.append(a+delta)
@@ -71,9 +72,9 @@ def calibrate(out):
 def evaluate(truth,q,u,table):
     pairs,s,_ = paired(q,u)
     ok = s == "ok"
-    h = predict(pairs[ok],u[ok],table)
+    h = predict(pairs[ok],q[ok],u[ok],table)
     err = angle(h,truth[ok,None])
-    frame,delta,idx = describe(pairs[ok],u[ok])
+    frame,delta,idx = describe(pairs[ok],q[ok],u[ok])
     e0 = -log_at(pairs[ok,0],truth[ok],frame)
     return err,e0,e0+delta,Counter(s.tolist())
 
@@ -117,7 +118,7 @@ def run(out):
     table = load_model(out/"model.json")
     totals,grid = [],[]
     rng = rng_for(2)
-    for mode in ("mixture","1","5","2.5"):
+    for mode in ("mixture","1","5","2.5","1.65","3.75","0.8","6"):
         trials = [evaluate(*random_batch(rng,mode),table) for _ in range(40)]
         totals.append(summary(combine(trials),mode))
         print(mode,totals[-1]["reduction"],flush=True)

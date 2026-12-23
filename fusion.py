@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "DifferentialEssentialMatrix"))
 from experiments.batch import paired, dot, norm
 from experiments.model import FOCAL_PX
 
-BINS = ([6., 11., 18., 27., 40., 52.], [.4, .8], [.45, .8], [8., 20., 40.])
+BINS = ([3., 5., 7., 10., 14., 18.], [.4, .8], [.4, .75, .9], [8., 20., 40.], [.7])
 SHAPE = tuple(len(b)+1 for b in BINS)
 RIDGE = .01
 MIN_COUNT = 100
@@ -44,13 +44,30 @@ def exp_at(v, t, frame):
     return unit(v*np.cos(a)[:, None]+y*np.sinc(a/np.pi)[:, None])
 
 
-def describe(pairs, u):
+def geometry(q, u, v):
+    """Residual RMS in pixels. Every rotational flow lies in this polynomial span."""
+    x,y = q[:,:,0],q[:,:,1]
+    D = np.stack((x*x,x*y,x,y*y,y,np.ones_like(x)),axis=2)
+    Q,R = np.linalg.qr(D, mode="reduced")
+    residual = u - Q @ (Q.transpose(0,2,1) @ u)
+    # Given v, fit the symmetric block. Undo the single xy,x,y columns.
+    rhs = dot(np.cross(q,u),v[:,None])
+    s = (np.linalg.pinv(R, rcond=1e-10) @ (-Q.transpose(0,2,1)@rhs[...,None]))[...,0]
+    s[:,[1,2,4]] *= .5
+    S = s[:,[[0,1,2],[1,3,4],[2,4,5]]]
+    w = 2*(S@v[...,None])[...,0] - .5*np.trace(S,axis1=1,axis2=2)[:,None]*v
+    align = abs(dot(unit(w),v))
+    return FOCAL_PX*np.sqrt(np.mean(dot(residual,residual),axis=1)),align
+
+
+def describe(pairs, q, u):
     v = pairs[:,0]
     frame = basis(v)
     delta = log_at(v, pairs[:,1], frame)
     rms = np.sqrt(np.mean(dot(u,u),axis=1))
     coherence = norm(u.mean(1))/np.maximum(rms,1e-15)
-    f = (FOCAL_PX*rms, abs(v[:,2]), coherence, np.rad2deg(norm(delta)))
+    energy,align = geometry(q,u,v)
+    f = (energy, abs(v[:,2]), coherence, np.rad2deg(norm(delta)),align)
     group = np.ravel_multi_index(tuple(np.digitize(x,b) for x,b in zip(f,BINS)),SHAPE)
     return frame, delta, group
 
@@ -91,10 +108,10 @@ def load_model(path=ROOT/"results"/"model.json"):
     return np.array([c["gains"] for c in data["cells"]])
 
 
-def predict(pairs, u, table):
+def predict(pairs, q, u, table):
     """Apply three gains to the identical pair. No labels or oracle parameters."""
     v = pairs[:,0]
-    frame, delta, idx = describe(pairs, u)
+    frame, delta, idx = describe(pairs, q, u)
     pred = [v,pairs[:,1],exp_at(v,.5*delta,frame)]
     for k in range(3):
         t = np.einsum("bij,bj->bi",table[idx,k],delta)
@@ -116,5 +133,5 @@ def estimate(q, u, table=None):
     pair,status,_ = paired(q[None],u[None])
     if status[0] != "ok":
         return str(status[0]),None
-    result = predict(pair,u[None],load_model() if table is None else table)
+    result = predict(pair,q[None],u[None],load_model() if table is None else table)
     return "ok",result[0,-1]

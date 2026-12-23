@@ -27,14 +27,14 @@ class FusionTests(unittest.TestCase):
         q,u = observe(rng,d,w,5,0.)
         h,s,_ = paired(q,u)
         self.assertTrue(np.all(s=="ok"))
-        np.testing.assert_allclose(predict(h,u,load_model())[:,-1],d,atol=2e-9)
+        np.testing.assert_allclose(predict(h,q,u,load_model())[:,-1],d,atol=2e-9)
 
     def test_reference_and_public_api(self):
         truth,q,u = random_batch(rng_for(47),"mixture")
         h,s,_ = paired(q,u)
         t = load_model()
         ok = s=="ok"
-        pred = predict(h[ok],u[ok],t)
+        pred = predict(h[ok],q[ok],u[ok],t)
         np.testing.assert_allclose(norm(pred),1,atol=1e-12)
         for i in range(32):
             ref = solve(q[i],u[i],"perspective")
@@ -53,6 +53,8 @@ class FusionTests(unittest.TestCase):
         w = rng.normal(size=(10,3))
         r = np.cross(w[:,None],q)
         change = r-q*r[:,:,2:]
+        from fusion import geometry
+        np.testing.assert_allclose(geometry(q,u,d)[0],geometry(q,u+change,d)[0],atol=2e-12)
         a = matrix(q,u)
         b = matrix(q,u+change)
         for x,y in zip(a,b):
