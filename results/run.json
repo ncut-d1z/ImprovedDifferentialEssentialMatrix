@@ -1,7 +1,7 @@
 {
-  "seed": 37051,
+  "seed": 49711,
   "grid_cells": 740,
-  "sweep_cells_improved": 567,
-  "attempts": 488000,
-  "valid": 487195
+  "sweep_cells_improved": 714,
+  "attempts": 648000,
+  "valid": 646650
 }
