@@ -1,20 +1,44 @@
-name: Build IEEE manuscript
+name: Typeset and verify IEEE manuscript
 on:
   push:
-    paths: ['paper/*.tex', 'paper/*.bib', 'paper/figures/**']
+    branches: [main]
+    paths: ['paper/main.tex','paper/references.bib','.github/workflows/paper.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   typeset:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-publishers texlive-fonts-recommended texlive-latex-extra latexmk
-      - run: cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-      - uses: actions/upload-artifact@v4
-        with:
-          name: manuscript
-          path: paper/main.pdf
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-publishers texlive-fonts-recommended texlive-latex-extra latexmk poppler-utils python3-pil > /tmp/tex-install.log
+      - name: Compile and inspect
+        run: |
+          cd paper
+          kpsewhich IEEEtran.cls
+          latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex || { tail -70 main.log; exit 1; }
+          pdfinfo main.pdf
+          pdffonts main.pdf
+          pdftotext -layout main.pdf main.txt
+          grep -E "Overfull|undefined|LaTeX Warning|Citation" main.log || true
+          tail -32 main.txt
+          pdftoppm -scale-to 930 -png main.pdf /tmp/pages
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          import glob
+          imgs=[Image.open(p).convert("RGB") for p in sorted(glob.glob("/tmp/pages-*.png"))]
+          w,h=imgs[0].size
+          out=Image.new("RGB",(w*2+10,(h+10)*((len(imgs)+1)//2)),(220,225,230))
+          for i,img in enumerate(imgs):
+              out.paste(img,((w+10)*(i%2),(h+10)*(i//2)))
+          out.save("overview.jpg",quality=81,optimize=True)
+          PY
+      - name: Archive paper
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- paper/main.pdf paper/overview.jpg
+          git diff --cached --quiet || git commit -m "Archive typeset IEEE manuscript"
+          git push origin HEAD:main

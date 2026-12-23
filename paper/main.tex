@@ -1,0 +1,236 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\vs}{v^{*}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ang}{\operatorname{ang}}
+\begin{document}
+\title{When Does the Symmetric Block Help?\\Correlated Translation Estimates from a\\Differential Essential Matrix}
+\author{\IEEEauthorblockN{ncut-d1z}
+\IEEEauthorblockA{Numerical study and reproducible research draft}}
+\maketitle
+
+\begin{abstract}
+A differential essential matrix yields two estimates of translation direction from a single optical flow field. We ask when the less accurate estimate can improve the more accurate one. Eliminating the quadratic image terms explains the first-order insensitivity of the skew estimate to rotation under fixed flow noise. The symmetric decomposition instead contains square roots of projected eigenvalues that vanish at collinearity. We measure the dependence of the two errors across 36 motion angles. A calibrated matrix gain then uses their signed disagreement in a common tangent plane. On 288,000 fresh synthetic trials at a center-point speed ratio of five, the mean angular error falls from $1.536^\circ$ to $1.330^\circ$. Omitting the cross moment increases it to $1.736^\circ$. The gain is small at collinearity and can reverse under other motion distributions. The study distinguishes the local mechanism from empirical performance under a specified calibration.
+\end{abstract}
+\begin{IEEEkeywords}
+egomotion, optical flow, differential essential matrix, correlated estimates, directional statistics
+\end{IEEEkeywords}
+
+\section{Introduction}
+A monocular observer measuring instantaneous image velocities can infer a direction of translation without recovering its metric speed. The four-step algorithm of Ma, Ko\v{s}eck\'a, and Sastry~\cite{ma} yields two such directions from a single nine-parameter fit. Its skew-symmetric block supplies $v_0$. Its projected symmetric block yields four candidates, from which the algorithm chooses $\vs$ by agreement with $v_0$. Equation (67) returns $v_0$. In their Fig.~8, translation and rotation share an axis, and $v_0$ has markedly lower bias and sensitivity. Section 3.4 explicitly leaves the statistical relation between the two estimates open.
+
+The practical question is whether throwing away the second direction also discards a usable error signal. Even a poor direction can help if its signed departure from the first direction predicts a component of the first error. A second question concerns the experimental design. Parallel motion lies at a repeated eigenvalue of the symmetric block. How representative is this geometry?
+
+Heeger and Jepson~\cite{heeger} use subspaces to constrain rigid motion. Tian, Tomasi, and Heeger~\cite{tian} compare motion algorithms across scene and noise conditions, emphasizing the importance of the test regime. MacLean~\cite{maclean} studies translation bias in subspace methods. Armangu\'e \emph{et al.}~\cite{review} survey differential epipolar formulations and motion constraints. Our focus is the pair of estimates internal to the construction in~\cite{ma}. The dependence problem is related to correlated track fusion~\cite{bar}, although the two directions here share both measurements and a discrete candidate choice.
+
+We derive a first-order invariance of the skew estimate and identify a square-root sensitivity of the symmetric decomposition at collinearity. We then calibrate a two-dimensional signed correction from paired errors. We compare this correction with equal weighting, an independence approximation, and a scalar gain. Our evidence is restricted to simulations. The reference code and the data underlying the geometric analysis are pinned at a specific revision~\cite{reference}.
+
+\section{One fit, two directions}
+\subsection{Image rates and the linear estimate}
+We use the point-motion convention $\dot P=\omega\times P+Vd$, with $d\in S^2$ and $V>0$. For depth $Z$ and calibrated $q=P/Z=(x,y,1)\T$, the perspective rate is
+\begin{equation}
+ u = (I-q e_3\T)(\omega\times q + Vd/Z).
+ \label{eq:flow}
+\end{equation}
+Only its first two coordinates are corrupted. Swapping to observer motion changes the signs of both velocities. We score oriented directions after a common positive-depth sign decision.
+
+Let $B_i=(q_i\times u_i)\T$ and let $D_i$ contain $(x_i^2,2x_iy_i,2x_i,y_i^2,2y_i,1)$. Write $s$ for the six upper-triangular entries of $S$ in row order, so $D_i s=q_i\T S q_i$. The ideal symmetric block for unit direction $d$ is
+\begin{equation}
+ S(d,\omega)=\tfrac12(d\omega\T+\omega d\T)-(d\T\omega)I.
+ \label{eq:S}
+\end{equation}
+The algorithm finds the last right singular vector of $[B\ D]$. It rescales all nine entries by the norm of the first three to obtain $v_0$ and the raw symmetric block. Following~\cite{ma}, we clip the extreme eigenvalues as in Remark 1, project the spectrum by (63), and maximize $v_i\T v_0$ over the resulting four directions. Both outputs receive the same sign from positive inverse-range voting. Ambiguous votes or candidate ties reject the pair. Neither estimate sees the true sign.
+
+\subsection{Why the first curve can be nearly flat}
+For fixed translation, point cloud and noise realization, compare two angular velocities. Their difference $r$ adds
+$q_i\times(r\times q_i)$ to the transpose of row $B_i$. Every coordinate is quadratic in the homogeneous image point. Consequently $B(r)=B(0)+DH_r$ for some $6\times3$ matrix $H_r$. With $P_D=I-DD^\dagger$,
+\begin{equation}
+ P_D B(r)=P_D B(0).
+ \label{eq:inv}
+\end{equation}
+This equality holds even with common additive flow noise. It would make a fit with constraint $\norm{v}=1$ and unconstrained $s$ exactly invariant after eliminating $s$. Ma's unit constraint acts on all nine parameters, so this exact assertion does not apply directly to its output.
+
+To obtain the corresponding local statement, let $B=B_c+E$ with clean $B_c$, and noise amplitude $\eta=\norm{E}$. Assume $D$ has full column rank, the clean design has rank eight with a separated null direction, and the sign branch is stable. The squared smallest singular value is $O(\eta^2)$ by testing the clean null vector. Perturbation of the simple singular direction is locally $O(\eta)$ for a fixed gap~\cite{yu}. After rescaling, the normal equations therefore imply, to first order,
+\begin{align}
+ D\T r_e&=O(\eta^2), & B_c\T r_e&=O(\eta^2),\\
+ r_e &= B_c\,\delta v+D\,\delta s+Ed+O(\eta^2).
+\end{align}
+For any orthonormal tangent frame $U$ at $d$, normalization gives $\delta v=U\xi+O(\eta^2)$. Elimination yields
+\begin{equation}
+ \delta v=-U(P_DB_c U)^\dagger P_D E d + O(\eta^2).
+ \label{eq:first}
+\end{equation}
+The leading term is independent of the angular velocity by~\eqref{eq:inv}. This explains the tiny changes in the first estimate under a common-noise angle sweep. The higher-order term can depend on rotation and conditioning. Changing the translation direction, scene or signal strength changes the leading term.
+
+\subsection{Why the second curve is sensitive to alignment}
+Let $\lambda=\norm{\omega}>0$ and $\theta=\ang(d,\omega)$. For clean data the largest and smallest eigenvectors of~\eqref{eq:S} bisect the velocity directions. Let $\sigma_1\geq\sigma_2\geq\sigma_3$ denote the projected eigenvalues. Then
+\begin{align}
+ \lambda &= \sigma_1-\sigma_3,\quad \sigma_2=\sigma_1+\sigma_3,\\
+ \sigma_1/\lambda &= \sin^2(\theta/2),\quad
+ -\sigma_3/\lambda = \cos^2(\theta/2).
+ \label{eq:half}
+\end{align}
+For extreme unit eigenvectors $p,m$ the candidate directions are
+\begin{equation}
+ \pm\sqrt{-\sigma_3/\lambda}\,p
+ \ \pm\sqrt{\sigma_1/\lambda}\,m,
+ \label{eq:bisector}
+\end{equation}
+with independent signs. This gives a direct implementation of (65)--(66). Maximizing the inner product aligns the sign of each term with $v_0$. In particular, the second output depends on the first even conditional on the symmetric eigensystem.
+
+At parallel motion the ideal spectrum is $(0,-\lambda,-\lambda)$. An $O(\eta)$ positive perturbation to the projected largest eigenvalue can create a transverse component of order $\sqrt{\eta/\lambda}$. The leading eigenvector remains separated. At antiparallel motion the roles of the extremes reverse. For fixed interior angles, separated eigenvalues and a unique selected branch give locally linear perturbations. The constants can grow as an eigengap or selection margin shrinks. This argument describes local sensitivity. It does not give a lower bound for every perturbation or a monotone ordering at finite noise.
+
+\section{A paired correction on the unit sphere}
+\subsection{Coordinates shared by the two errors}
+Let $x=v_0$ and let $F$ have orthonormal rows $f_1\T,f_2\T$, where $f_1$ is the normalized $e_3\times x$ and $f_2=x\times f_1$. Near a pole we replace $e_3$ by $e_1$ in the first cross product. Define
+\begin{equation}
+ L_x(h)=\frac{\operatorname{atan2}(\norm{Fh},x\T h)}{\norm{Fh}}Fh,
+\end{equation}
+with the continuous zero at $h=x$. We exclude the antipode, a measure-zero event in the simulated calibration. Let $\delta=L_x(\vs)$ and $t=L_x(d)$. During calibration the errors in this common chart are $e_0=-t$ and $e_*= \delta-t$. Thus $\delta=e_*-e_0$ is observable without $d$. Their chart origins move with the sample. In particular $e_*$ is a coordinate residual in the chart centered at the skew estimate.
+
+\subsection{A gain using shared error information}
+Within a bin of observed features define uncentered second moments
+\begin{equation}
+ A=\E[e_0e_0\T],\quad B_*=\E[e_*e_*\T],\quad C=\E[e_0e_*\T].
+\end{equation}
+Here $A$ denotes a $2\times2$ moment, distinct from the measurement matrix. The use of second moments retains possible bias. Let $G=A+B_*-C-C\T=\E[\delta\delta\T]$. A correction $K\delta$ minimizes the mean squared chart error when
+\begin{equation}
+ K G=A-C,\qquad K_0=(A-C)G^\dagger .
+ \label{eq:gain}
+\end{equation}
+Indeed, expanding $\E\norm{e_0+K\delta}^2$ gives the normal equations. A null direction of $G$ is orthogonal to $\delta$ almost surely, so the equations are consistent even if $G$ is singular. The decrease relative to the zero correction is
+\begin{equation}
+ \tr\big((A-C)G^\dagger(A-C)\T\big)\geq0 .
+\end{equation}
+This population statement concerns the unregularized gain in the calibration distribution. It gives no guarantee of reduced mean angular error after calibration or under a distribution shift.
+
+At inference, the output for $z=K\delta$ is
+\begin{equation}
+ \hat d=\cos(\norm{z})x+\frac{\sin(\norm{z})}{\norm{z}}F\T z .
+\end{equation}
+On the unit sphere the exponential map has radial differential scale one and transverse scale $|\sin r/r|\leq1$. Mapping a straight line between $z$ and $t$ therefore bounds the geodesic error by $\norm{z-t}$. The chart loss has a direct geometric interpretation. Importantly, a positive correlation of angular error magnitudes alone does not determine $C$. An admissible gain can be negative, for example when $e_*=3e_0$ the ideal scalar correction is $-1/2$.
+
+\subsection{Observable conditioning and safeguards}
+Using truth to choose a weight at test time would make the experiment circular. We index a table using five observed quantities. Let $U_f$ be the $N\times2$ matrix of measured rates, $f$ the focal length in pixels, and $\bar u$ their mean.
+\begin{enumerate}
+\item Residual spread $f\norm{P_D U_f}_F/\sqrt N$, with cuts at 3, 5, 7, 10, 14 and 18 pixels per frame.
+\item Absolute axial component $|x_3|$, with cuts at 0.4 and 0.8.
+\item Coherence $\sqrt N\norm{\bar u}/\norm{U_f}_F$, with cuts at 0.4, 0.75 and 0.9.
+\item Disagreement $\norm{\delta}$ in degrees, with cuts at 8, 20 and 40.
+\item Estimated absolute alignment $|x\T\tilde\omega|/\norm{\tilde\omega}$, with a cut at 0.7.
+\end{enumerate}
+The rotational image rates in~\eqref{eq:flow} are quadratic on the calibrated image plane. The first feature removes them exactly while retaining translation-dependent variation and noise. Depth variability and noise both affect this feature. For the fifth feature we solve $\tilde s=-D^\dagger Bx$, unpack $\tilde S$, and compute
+\begin{equation}
+ \tilde\omega=2\tilde Sx-\tfrac12\tr(\tilde S)x .
+\end{equation}
+This identity follows from~\eqref{eq:S} on exact data. We use absolute alignment so the feature covers both collinear endpoints. The QR factorization for the first feature is reused here.
+
+Each of the $7\times3\times4\times4\times2=672$ bins stores empirical second moments of the paired chart residuals. Below 100 accepted training pairs we retain $x$. Otherwise we replace $G$ by $G+0.005\tr(G)I$, use zero gain if $\tr(G)<10^{-14}$, and cap the two singular values of the gain at one. Thus $\norm{z}\leq\norm{\delta}\leq\pi/2$ by candidate selection. These safeguards change the exact optimum in~\eqref{eq:gain}. A lookup, two-dimensional multiplication and exponential map follow the linear fit and the extra thin QR. For fixed matrix widths, operation count grows linearly with the point count.
+
+\section{Experimental protocol}
+\subsection{Reproducing Fig.~8 and varying the angle}
+The reference repository~\cite{reference} draws 50 calibrated points independently and uniformly on a square image with 512 pixels per side, $60^\circ$ horizontal and vertical fields of view, and independent uniform depth $Z\in[100,400]$ in focal lengths. The focal length in pixels is $256/\tan 30^\circ$. Flow noise is independent Gaussian in both image coordinates, with standard deviation $\eta_{\rm px}=0,0.1,\ldots,2$ pixels per frame. Image positions are exact. Bias is the angle between the mean estimate and truth. Sensitivity is the sample standard deviation of angles to the mean direction. Our primary accuracy measure is the mean of per-trial angles to truth. All three are in degrees.
+
+We fix $d=e_1$ and use unit angular velocity $(\cos\theta,\sin\theta,0)\T$ in radians per second. A time scale of $\pi/180$ seconds per frame preserves the original one-degree rate. With $Z_c=250$, use $R=V/(Z_c\norm{\omega})=5$. This is the center-point image-speed ratio for lateral axes. For general axes $R$ denotes only the same magnitude scale. We evaluate instantaneous rates throughout. A literal unit speed for both velocities changes $R$ to 0.004. This control is not interchangeable with normalizing the translation direction.
+
+At each of 36 angles ($5^\circ$ to $180^\circ$ in $5^\circ$ steps), each noise level has 20 independent blocks of 200 trials. Within blocks we reuse the same draws across angles and noise for paired comparisons. The main grid comprises 3,024,000 valid fits. Three single-block controls reverse the sweep toward $-Y$, use a one-second rate at $R=5$, or set both speeds to one at a one-second rate. These yield 3,464,436 valid fits out of 3,477,600 overall, including the main grid. We retain all failure counts and do not impute errors.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/geometry.pdf}
+\caption{Reference sweep, 4,000 trials per point. The two error panels have different vertical scales. The last panel shows Pearson correlations of paired signed direction components along $Y$ and $Z$, and of unsigned angular errors. The component correlations differ substantially from the correlation of error magnitudes.}
+\label{fig:geometry}
+\end{figure*}
+
+\subsection{Calibration, development and held-out comparisons}
+An exploratory estimator calibrated at $R\in\{1,5\}$ used total flow RMS, inclination, coherence and disagreement. At $R=2.5$ on isotropic motions it increased mean error from $4.342^\circ$ to $6.365^\circ$. We retained this development result, added alignment, replaced total RMS by residual spread and broadened calibration. These changes were made together, so we cannot assign their effect to one feature.
+
+The revised calibration set contains 600,000 independent scenes. Each of the two axes is sampled independently from an equal mixture of the uniform sphere and a uniform lateral circle. We sample $\log R$ uniformly from $[\log 0.8,\log 6]$ and pick one of the 20 positive noise levels uniformly. Of these scenes 596,576 return a usable pair. We estimate the table once, then keep it fixed. No training label, noise setting, speed ratio, true angular velocity or depth is supplied at inference.
+
+We use separate random streams for three tests. First, we draw 40,000 new scenes for each of seven fixed ratios with isotropic axes and another 40,000 with the axis mixture and equally probable ratios 1 and 5. Second, we draw 10,000 scenes each at $d=+Y$, $\omega\parallel\pm X$, $R=1$ and 0.9 px, following a reversal found in the reference repository. Third, for $R=5$ we draw 1,000 trials per positive noise level at $0^\circ$, and 400 per cell of the $36\times20$ angular sweep. These test cells use \emph{fresh} draws across conditions, unlike the reference sweep. Of 648,000 test cases 646,650 return paired estimates. All comparisons are conditional on that common set.
+
+The baselines are $v_0$, $\vs$, the geodesic midpoint, a matrix estimator setting $C=0$ in both numerator and denominator, and a scalar estimator using
+$\tr(A-C)/\tr(G)$ clipped to $[-1,1]$. They share candidate selection and signing. The independence variant uses the same ridge and singular-value cap as the full matrix. We report paired differences in degrees, positive for a lower fused error, with descriptive normal intervals $\bar\Delta\pm1.96s_\Delta/\sqrt n$. Intervals condition on a single fitted table, do not adjust for multiple comparisons, and do not quantify uncertainty in the calibration distribution.
+
+\section{Results}
+\subsection{Conditional accuracy of the two blocks}
+At $0^\circ$ and 2 px the original Fig.~8 suggests sensitivities near $3^\circ$ and $22^\circ$ by visual reading~\cite{ma}. Our reference first block gives $2.30^\circ$ and $12.99^\circ$. We reproduce the ordering, with a substantial discrepancy in magnitude. The sampling law and interpretation of the velocity ratio limit numerical comparability.
+
+Figure~\ref{fig:geometry} shows that $v_0$ has smaller mean angular error and sensitivity at all 720 noisy angle cells, and smaller bias at 718. At 1 px its mean error spans only $1.40645^\circ$--$1.40653^\circ$, whereas $\vs$ ranges from $13.735^\circ$ at $90^\circ$ to $17.629^\circ$ at $40^\circ$. At 2 px the symmetric estimate has its lowest sampled mean at $180^\circ$. The local argument in~\eqref{eq:half} cannot by itself predict the finite-noise ordering. In the separate low-noise reference experiment, fitted log--log slopes over 0.001--0.1 px are 1.000 and 0.490 for parallel axes, and both are near 1.000 for orthogonal axes.
+
+At $90^\circ$ and 1 px, the two error magnitudes correlate at 0.580. The corresponding direction-component correlations are 0.227 and 0.861. The statistical dependence is strongly directional. These values motivate keeping the two coordinates distinct when learning the correction.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/gain.pdf}
+\caption{Held-out tests at $R=5$. Left, angular error averaged across the 20 positive noise levels, including the collinear reference at $0^\circ$. Right, error reduction in each of the 720 supplemental cells. Positive values indicate improvement relative to $v_0$.}
+\label{fig:gain}
+\end{figure*}
+
+\subsection{Does the cross moment improve accuracy?}
+Table~\ref{tab:tests} reports the held-out results. In the 288,000-trial sweep, the matrix gain reduces mean error by $0.2064^\circ$ (13.4\%), with a paired 95\% interval of $[0.2051,0.2077]^\circ$. The root mean squared error falls from $2.181^\circ$ to $1.928^\circ$. The corrected direction is closer to truth 80.5\% of the time. The mean is lower at 714 of 720 cells, the sensitivity is lower at 712, and the sample bias is lower at 507. The six mean-error reversals are all at $180^\circ$, at 0.1, 0.2, 0.4, 0.5, 0.9 and 1.2 px. Counts describe the sampled grid, without individual significance claims.
+
+\begin{table*}[t]
+\caption{Mean direction error in degrees on fresh simulations. The last column gives the paired reduction from $v_0$ with a 95\% interval. No $C$ denotes the independence approximation. The top two rows average over the 20 nonzero noise levels. Numbers in isotropic rows denote $R$.}
+\label{tab:tests}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrrl}
+\toprule
+Regime & Valid & $v_0$ & $\vs$ & Midpoint & No $C$ & Scalar & Matrix & Reduction [95\% interval]\\
+\midrule
+Fig. 8 ($0^\circ$) & 20000 & 1.529 & 17.010 & 8.670 & 1.578 & 1.526 & 1.518 & $0.010\ [0.007,0.014]$ \\
+Sweep ($5^\circ$--$180^\circ$) & 288000 & 1.536 & 16.495 & 8.783 & 1.736 & 1.407 & 1.330 & $0.206\ [0.205,0.208]$ \\
+\midrule
+$Y,{+}X$ & 9979 & 16.537 & 11.859 & 11.038 & 9.566 & 11.343 & 9.409 & $7.129\ [6.953,7.304]$ \\
+$Y,{-}X$ & 9963 & 16.129 & 29.152 & 22.439 & 19.228 & 11.731 & 9.961 & $6.167\ [6.040,6.295]$ \\
+Axis mixture & 39653 & 15.944 & 24.495 & 19.451 & 16.196 & 15.412 & 15.160 & $0.784\ [0.740,0.827]$ \\
+\midrule
+Isotropic 0.8 & 39483 & 29.432 & 32.440 & 30.309 & 29.880 & 29.006 & 28.764 & $0.667\ [0.622,0.712]$ \\
+Isotropic 1 & 39638 & 23.490 & 28.048 & 24.900 & 24.199 & 23.002 & 22.675 & $0.815\ [0.764,0.866]$ \\
+Isotropic 1.65 & 39936 & 9.979 & 18.395 & 12.911 & 11.149 & 9.871 & 9.583 & $0.397\ [0.347,0.447]$ \\
+Isotropic 2.5 & 39998 & 4.332 & 14.658 & 8.410 & 5.275 & 4.448 & 4.386 & $-0.054\ [-0.082,-0.025]$ \\
+Isotropic 3.75 & 40000 & 2.272 & 13.357 & 7.025 & 2.645 & 2.312 & 2.295 & $-0.023\ [-0.036,-0.011]$ \\
+Isotropic 5 & 40000 & 1.525 & 13.031 & 6.683 & 1.640 & 1.539 & 1.528 & $-0.003\ [-0.009,0.003]$ \\
+Isotropic 6 & 40000 & 1.224 & 12.993 & 6.601 & 1.274 & 1.237 & 1.232 & $-0.008\ [-0.013,-0.004]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Removing $C$ raises the sweep error by $0.4061^\circ$ relative to the matrix gain. Retaining $C$ but imposing one scalar weight costs $0.0776^\circ$. Figure~\ref{fig:gain} shows how the benefit changes with geometry. In the collinear reference setting, the average reduction is only $0.0102^\circ$ and the 0.1 px cell worsens by $0.0060^\circ$. At $90^\circ$ the gain averaged over noise levels reaches $0.3074^\circ$.
+
+\subsection{A signed example}
+In the held-out $90^\circ$, 1 px cell, the sample cross-covariance in squared degrees and the average applied gain were
+\begin{align}
+ \widehat{\mathrm{Cov}}(e_0,e_*)&=
+ \begin{bmatrix}1.061&-0.463\\-0.076&19.891\end{bmatrix},\\
+ \overline K&=
+ \begin{bmatrix}-0.00431&0.00059\\-0.00142&-0.05039\end{bmatrix}.
+\end{align}
+The first matrix is a centered diagnostic on test samples. The second averages gains fitted from uncentered training moments across the bins visited by those samples. The second component has the stronger positive correlation (0.816 versus 0.249). A small step opposite to the symmetric estimate can compensate for the shared error. The mean error drops from $1.404^\circ$ to $1.037^\circ$ in this cell.
+
+\subsection{Where the correction fails}
+Changing the sign of rotation can change which single estimate wins. For $+Y$ translation and $+X$ rotation at $R=1$, the two image rates at the reference center cancel. With $-X$ they add. The preferred single estimate reverses between the two rows in Table~\ref{tab:tests}. The matrix rule improves on both estimates in mean error in these two cases. At $+X$, however, the no-cross-term variant has slightly lower RMS error than the matrix rule ($20.18^\circ$ versus $20.41^\circ$).
+
+An important limitation is transfer to isotropic motion. At $R=2.5$ the final mean error still increases by $0.054^\circ$ despite broadening calibration. At $R=5$ the interval includes zero for isotropic axes even though the lateral sweep shows a clear improvement. The training mixture puts substantial probability on lateral motion. Its conditional moments need not match a purely isotropic population. Clipping and minimum sample counts stabilize estimates without guaranteeing safety under this shift.
+
+\section{Discussion and conclusion}
+The two blocks respond differently to the same image perturbation. First-order elimination accounts for the flat skew-estimate curve in a fixed-translation experiment. Repeated eigenvalues and the half-angle factors explain why a small symmetric-block perturbation can produce a large direction error near collinearity. These mechanisms motivate retaining the disagreement as a signed observation.
+
+The practical gain is conditional. For the tested lateral sweep, the full correction beats its scalar and independence ablations. The weaker results on unrestricted 3-D rotations and translations rule out a blanket recommendation to replace the skew estimate. The sign vote is shared, so the update cannot reliably repair global sign errors. We did not model position noise, outliers, temporal differencing, moving objects or real flow correlations. The reported intervals cover test sampling alone. Further work should test a change of optics and scene depth, quantify calibration variability, and gate updates using target-domain validation.
+
+\section*{Reproducibility}
+The implementation, fitted moments, seeds, tests, and figure scripts are available at \url{https://github.com/ncut-d1z/ImprovedDifferentialEssentialMatrix}. The reference implementation is included as a pinned submodule~\cite{reference}. The synthetic direction convention is that of moving scene points. No sequence ground truth or camera pose history enters inference.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
