@@ -1,0 +1,3 @@
+[submodule "DifferentialEssentialMatrix"]
+	path = DifferentialEssentialMatrix
+	url = https://github.com/ncut-d1z/DifferentialEssentialMatrix.git
