@@ -145,8 +145,8 @@ def run(out):
         by_angle.append(dict(deg=a,**{k:np.average([r[k] for r in rows],weights=[r["ok"] for r in rows])
                                      for k in (*METHODS,"reduction")}))
     save_table(out/"angle.csv",by_angle)
-    info = dict(seed=SEED,grid_cells=len(grid),sweep_cells_improved=sum(
-        r["reduction"]>0 for r in grid if r["case"]=="sweep"),
+    info = dict(seed=SEED,grid_cells=len(grid),sweep_cells_improved=int(sum(
+        r["reduction"]>0 for r in grid if r["case"]=="sweep")),
         attempts=sum(r["attempted"] for r in totals),valid=sum(r["ok"] for r in totals))
     (out/"run.json").write_text(json.dumps(info,indent=2)+"\n")
     print(info)
