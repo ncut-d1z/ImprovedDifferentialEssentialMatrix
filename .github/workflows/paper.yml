@@ -14,6 +14,10 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends texlive-publishers texlive-fonts-recommended texlive-latex-extra latexmk poppler-utils python3-pil > /tmp/tex-install.log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 matplotlib==3.10.8 && git submodule update --init --recursive && python figures.py
       - name: Compile and inspect
         run: |
           cd paper
@@ -39,6 +43,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- paper/main.pdf paper/overview.jpg
+          git add -- paper/main.pdf paper/overview.jpg paper/figures results/geometry.png results/gain.png
           git diff --cached --quiet || git commit -m "Archive typeset IEEE manuscript"
           git push origin HEAD:main

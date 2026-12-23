@@ -42,7 +42,7 @@ We use the point-motion convention $\dot P=\omega\times P+Vd$, with $d\in S^2$ a
 \end{equation}
 Only its first two coordinates are corrupted. Swapping to observer motion changes the signs of both velocities. We score oriented directions after a common positive-depth sign decision.
 
-Let $B_i=(q_i\times u_i)\T$ and let $D_i$ contain $(x_i^2,2x_iy_i,2x_i,y_i^2,2y_i,1)$. Write $s$ for the six upper-triangular entries of $S$ in row order, so $D_i s=q_i\T S q_i$. The ideal symmetric block for unit direction $d$ is
+Write $B_i=(q_i\times u_i)\T$. The row $D_i$ contains the six monomials $(x_i^2,2x_iy_i,2x_i,y_i^2,2y_i,1)$ in this order. Write $s$ for the six upper-triangular entries of $S$ in row order, so $D_i s=q_i\T S q_i$. The ideal symmetric block for unit direction $d$ is
 \begin{equation}
  S(d,\omega)=\tfrac12(d\omega\T+\omega d\T)-(d\T\omega)I.
  \label{eq:S}
@@ -171,7 +171,7 @@ At $90^\circ$ and 1 px, the two error magnitudes correlate at 0.580. The corresp
 \begin{figure*}[t]
 \centering
 \includegraphics[width=.98\textwidth]{figures/gain.pdf}
-\caption{Held-out tests at $R=5$. Left, angular error averaged across the 20 positive noise levels, including the collinear reference at $0^\circ$. Right, error reduction in each of the 720 supplemental cells. Positive values indicate improvement relative to $v_0$.}
+\caption{Held-out $R=5$ tests. Left, mean error across 20 positive noise levels, including $0^\circ$. Right, error reduction in the 720 supplemental cells.}
 \label{fig:gain}
 \end{figure*}
 
@@ -179,7 +179,7 @@ At $90^\circ$ and 1 px, the two error magnitudes correlate at 0.580. The corresp
 Table~\ref{tab:tests} reports the held-out results. In the 288,000-trial sweep, the matrix gain reduces mean error by $0.2064^\circ$ (13.4\%), with a paired 95\% interval of $[0.2051,0.2077]^\circ$. The root mean squared error falls from $2.181^\circ$ to $1.928^\circ$. The corrected direction is closer to truth 80.5\% of the time. The mean is lower at 714 of 720 cells, the sensitivity is lower at 712, and the sample bias is lower at 507. The six mean-error reversals are all at $180^\circ$, at 0.1, 0.2, 0.4, 0.5, 0.9 and 1.2 px. Counts describe the sampled grid, without individual significance claims.
 
 \begin{table*}[t]
-\caption{Mean direction error in degrees on fresh simulations. The last column gives the paired reduction from $v_0$ with a 95\% interval. No $C$ denotes the independence approximation. The top two rows average over the 20 nonzero noise levels. Numbers in isotropic rows denote $R$.}
+\caption{Held-out mean errors in degrees and paired reductions from $v_0$ (95\% intervals). No $C$ assumes independence. Isotropic rows specify $R$.}
 \label{tab:tests}
 \centering
 \small
@@ -219,17 +219,17 @@ In the held-out $90^\circ$, 1 px cell, the sample cross-covariance in squared de
 The first matrix is a centered diagnostic on test samples. The second averages gains fitted from uncentered training moments across the bins visited by those samples. The second component has the stronger positive correlation (0.816 versus 0.249). A small step opposite to the symmetric estimate can compensate for the shared error. The mean error drops from $1.404^\circ$ to $1.037^\circ$ in this cell.
 
 \subsection{Where the correction fails}
-Changing the sign of rotation can change which single estimate wins. For $+Y$ translation and $+X$ rotation at $R=1$, the two image rates at the reference center cancel. With $-X$ they add. The preferred single estimate reverses between the two rows in Table~\ref{tab:tests}. The matrix rule improves on both estimates in mean error in these two cases. At $+X$, however, the no-cross-term variant has slightly lower RMS error than the matrix rule ($20.18^\circ$ versus $20.41^\circ$).
+For $+Y$ translation and $+X$ rotation at $R=1$, the two image rates at the reference center cancel. With $-X$ they add. The preferred single estimate reverses between the two rows in Table~\ref{tab:tests}. The matrix rule improves on both in mean error in these cases. At $+X$, the no-cross-term variant has slightly lower RMS error than the matrix rule ($20.18^\circ$ versus $20.41^\circ$).
 
-An important limitation is transfer to isotropic motion. At $R=2.5$ the final mean error still increases by $0.054^\circ$ despite broadening calibration. At $R=5$ the interval includes zero for isotropic axes even though the lateral sweep shows a clear improvement. The training mixture puts substantial probability on lateral motion. Its conditional moments need not match a purely isotropic population. Clipping and minimum sample counts stabilize estimates without guaranteeing safety under this shift.
+At $R=2.5$ on isotropic axes the mean error still increases by $0.054^\circ$ despite broadening calibration. At $R=5$ the interval includes zero for isotropic axes despite the clear gain in the lateral sweep. The calibration mixture favors lateral motion. Its conditional moments need not match those of a purely isotropic population.
 
 \section{Discussion and conclusion}
-The two blocks respond differently to the same image perturbation. First-order elimination accounts for the flat skew-estimate curve in a fixed-translation experiment. Repeated eigenvalues and the half-angle factors explain why a small symmetric-block perturbation can produce a large direction error near collinearity. These mechanisms motivate retaining the disagreement as a signed observation.
+Eliminating quadratic image terms explains the first-order insensitivity of $v_0$ to rotation. The half-angle factors explain why $\vs$ can be much noisier near collinearity. Despite this asymmetry, signed disagreement yields a useful correction in the lateral sweep. Transfer to isotropic axes remains uneven.
 
-The practical gain is conditional. For the tested lateral sweep, the full correction beats its scalar and independence ablations. The weaker results on unrestricted 3-D rotations and translations rule out a blanket recommendation to replace the skew estimate. The sign vote is shared, so the update cannot reliably repair global sign errors. We did not model position noise, outliers, temporal differencing, moving objects or real flow correlations. The reported intervals cover test sampling alone. Further work should test a change of optics and scene depth, quantify calibration variability, and gate updates using target-domain validation.
+The shared sign vote limits recovery from sign errors. These simulations exclude position noise, outliers, temporal differencing, moving objects and real flow correlations. Testing new optics and depth ranges, measuring calibration variability and validating a gate on target-domain data are priorities for future work.
 
-\section*{Reproducibility}
-The implementation, fitted moments, seeds, tests, and figure scripts are available at \url{https://github.com/ncut-d1z/ImprovedDifferentialEssentialMatrix}. The reference implementation is included as a pinned submodule~\cite{reference}. The synthetic direction convention is that of moving scene points. No sequence ground truth or camera pose history enters inference.
+
+\emph{Code and data} \url{https://github.com/ncut-d1z/ImprovedDifferentialEssentialMatrix}, with~\cite{reference} pinned as a submodule.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

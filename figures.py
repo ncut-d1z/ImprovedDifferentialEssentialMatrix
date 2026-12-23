@@ -53,7 +53,7 @@ def sweep():
     axs[1].set_title(r"(b)  $v^*$ error (deg)")
     axs[0].set_ylim(0,3.55)
     axs[1].set_ylim(0,33)
-    axs[0].legend(loc="center right",ncol=1,facecolor="white",frameon=True,fontsize=7)
+    axs[0].legend(loc="center",bbox_to_anchor=(.5,.65),ncol=3,fontsize=6.5,columnspacing=.8,handlelength=1.1)
     axs[2].set_title("(c)  Correlation at 1 px")
     selected = [r for r in data if float(r["sigma_px"])==1]
     for k,c,lab in zip(("corr_y","corr_z","corr_error"),(TEAL,ORANGE,PURPLE),("Y","Z","angle")):
