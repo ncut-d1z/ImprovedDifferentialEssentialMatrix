@@ -37,4 +37,11 @@ For $t=x\T h$, $s=\sqrt{1-t^2}$ and $\phi=\arccos t$, the final derivative at a 
 \end{equation}
 Its tangent limit at $h=x$ is $F$. Apply the chain to the $2N$ coordinate perturbations to obtain $J$. We keep $v_0$ when the observed differentiable branch cannot be resolved. If Ma's sign or candidate is ambiguous the pair itself fails. A noisy observation can have a simple spectrum even at a degenerate true motion. Its local derivative gives no guarantee across a branch change.
 
+Writing $J_\delta=J_*-J_0$ gives the equivalent local, unregularized gain directly from measurement space
+\begin{equation}
+ K_0\simeq -J_0\Sigma J_\delta\T
+               (J_\delta\Sigma J_\delta\T)^\dagger .
+\end{equation}
+This form requires the direction of the shared perturbations. A large variance of the disagreement by itself is insufficient. At a fixed chart and within the linear model, a correlated error can be predicted in one tangent direction but remain almost unobservable in the other. Working with $2N$ coordinates also avoids inverting a singular homogeneous flow covariance. A point with a positive definite pixel covariance has a rank-two $3\times3$ normalized covariance because its third rate is fixed to zero.
+
 We use the same relative ridge and singular-value cap as for the table. Scaling $\Sigma$ by any positive constant scales both sides of the normal equations equally, so the common variance cancels. Noise anisotropy and correlations remain relevant. The reported estimates use $\Sigma=I$ in pixel units. No test label or simulated moment enters this gain.

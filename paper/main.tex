@@ -106,7 +106,17 @@ Here $A$ denotes a $2\times2$ moment, distinct from the measurement matrix. The 
  K G=A-C,\qquad K_0=(A-C)G^\dagger .
  \label{eq:gain}
 \end{equation}
-Indeed, expanding $\E\norm{e_0+K\delta}^2$ gives the normal equations. A null direction of $G$ is orthogonal to $\delta$ almost surely, so the equations are consistent even if $G$ is singular. The decrease relative to the zero correction is
+To see the order of the cross term, set $D_K=A-C$. Then $\E[e_0\delta\T]=-D_K$. Expanding the quadratic gives
+\begin{align}
+ \mathcal L(K)&=\tr A-2\tr(KD_K\T)+\tr(KGK\T),\\
+ {\rm d}\mathcal L&=2\tr[(KG-D_K)\T{\rm d}K] .
+\end{align}
+Thus the normal equations make the remaining error orthogonal in expectation to the observable disagreement. Since $G$ is positive semidefinite, this stationary point is a minimum. A null direction of $G$ is orthogonal to $\delta$ almost surely, so it is also a null direction of $D_K$. All solutions have the form $K_0+Z(I-GG^\dagger)$ for arbitrary $Z$. Completing the square gives
+\begin{equation}
+ \mathcal L(K)-\mathcal L(K_0)=
+ \tr[(K-K_0)G(K-K_0)\T] .
+\end{equation}
+The decrease relative to the zero correction is
 \begin{equation}
  \tr\big((A-C)G^\dagger(A-C)\T\big)\geq0 .
 \end{equation}
