@@ -4,8 +4,8 @@ Following Sec.~3.1 of~\cite{ma}, we take the angle of the arithmetic vector mean
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.95\textwidth]{figures/propagation.pdf}
-\caption{At one pixel per frame, panels (a) and (b) pool the successful trials for each speed ratio. Panel (c) reuses the angular sweep at that noise level, including a zero-angle control. The symmetric curve exceeds the plotted range in (c). Panel (d) compares predicted and sampled joint covariances on a fixed cloud. Numbers in its legend are speed ratios.}
+\includegraphics[width=.89\textwidth]{figures/propagation.pdf}
+\caption{At 1 px, (a) and (b) pool successful trials by ratio and (c) includes a zero-angle control. In (d), the legend gives speed ratios for a fixed cloud.}
 \label{fig:prop}
 \end{figure*}
 
@@ -39,4 +39,4 @@ The propagated gain reduces mean angular error relative to $v_0$ at 39 of 40 rat
 Across the 36 reference angles at 1 px, 144,000 paired cases give mean errors of $1.4065^\circ$ for $v_0$, $1.1812^\circ$ for the table, $0.8812^\circ$ for propagation and $1.7013^\circ$ for propagation without $C$. Angles share draws, so this is a descriptive average. On 20,000 fresh independent isotropic-axis attempts per ratio at $R=1,2.5,5$, the propagated means are $17.892^\circ$, $2.829^\circ$, $1.176^\circ$ compared to $18.959^\circ$, $3.290^\circ$, $1.354^\circ$ for $v_0$. At $R=1$ the fitted table does better at $17.437^\circ$. Only that ratio has failed pairs (72).
 
 \subsection{Does the covariance predict spread?}
-Across 15 fields, central differences at $10^{-4}$ px give a maximum relative Frobenius discrepancy of $3.8\times10^{-8}$ for $J$. Separately, we hold a cloud fixed and perturb its clean flow 20,000 times per setting. We compare~\eqref{eq:joint} evaluated at clean flow with the centered sample covariance of paired log coordinates in the same fixed chart. At $R=5$ and 0.1 px, the relative discrepancy is 0.53\% for the joint matrix and 0.74\% for $C$. For a dense covariance coupling points and image axes, the corresponding errors are 0.45\% and 0.67\%. At 1 px with independent errors the joint discrepancy reaches 28.8\% at $R=5$ and 97.9\% at $R=1$ (19,642 successful pairs). For this latter setting the predicted variance of the second skew coordinate is 0.032 rad$^2$, versus 1.038 rad$^2$ empirically. This diagnostic concerns one cloud. A useful direction correction does not establish calibrated uncertainty.
+For 15 fields, central differences at $10^{-4}$ px agree with $J$ to relative Frobenius error below $3.81\times10^{-8}$. For a fixed cloud, we compare the clean-flow prediction~\eqref{eq:joint} to the centered sample covariance in the same chart over 20,000 perturbations per setting. At $R=5$ and 0.1 px, relative errors are 0.53\% for the joint covariance and 0.74\% for $C$. With noise correlated across points and axes they are 0.45\% and 0.67\%. At 1 px the independent-noise joint error reaches 28.8\% at $R=5$ and 97.9\% at $R=1$. In the latter case the predicted second skew variance is 0.032 rad$^2$ versus 1.038 rad$^2$ over 19,642 valid pairs. A useful correction need not yield calibrated uncertainties.

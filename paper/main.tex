@@ -238,10 +238,7 @@ At $R=2.5$ on isotropic axes the mean error still increases by $0.054^\circ$ des
 \input{ratio_results}
 
 \section{Discussion and conclusion}
-Eliminating quadratic image terms explains the first-order insensitivity of $v_0$ to rotation. The half-angle factors explain why $\vs$ can be much noisier near collinearity. Despite this asymmetry, signed disagreement yields a useful correction in the lateral sweep. Transfer to isotropic axes remains uneven.
-
-The shared sign vote limits recovery from sign errors. The local alternative removes the need for simulated calibration, but its covariance deteriorates at finite noise. These simulations exclude position noise, outliers, temporal differencing, moving objects and real flow correlations. Testing new optics and depth ranges, measuring calibration variability and validating a gate on target-domain data are priorities for future work.
-
+Eliminating quadratic terms explains the local insensitivity of $v_0$ to rotation. Half-angle factors explain why $\vs$ can be noisier near collinearity. Signed disagreement improves lateral estimates, even without a fitted table. The choice of gain matters on random axes, and both methods share sign errors. Future work should test position noise, temporal differencing, outliers, moving objects and measured flow correlations on real sequences.
 
 \emph{Code and data} \url{https://github.com/ncut-d1z/ImprovedDifferentialEssentialMatrix}, with~\cite{reference} pinned as a submodule.
 
