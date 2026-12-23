@@ -1,0 +1,20 @@
+name: Build IEEE manuscript
+on:
+  push:
+    paths: ['paper/*.tex', 'paper/*.bib', 'paper/figures/**']
+permissions:
+  contents: read
+jobs:
+  typeset:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-publishers texlive-fonts-recommended texlive-latex-extra latexmk
+      - run: cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuscript
+          path: paper/main.pdf
