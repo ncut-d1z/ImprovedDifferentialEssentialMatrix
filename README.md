@@ -2,7 +2,7 @@
 
 研究 Ma、Košecká 和 Sastry（2000）的两种线速度方向估计，给出其精度差异的局部解释，并以两者的**有符号误差交叉二阶矩**改进最终平移方向。项目保留 Ma 的角速度求解、候选选择和定号规则。评估对象是有向平移的角误差，不恢复平移速率。
 
-**[IEEE 双栏论文 PDF](paper/main.pdf)** · [LaTeX 源文件](paper/main.tex) · [参考文献](paper/references.bib) · [论文预览](paper/overview.jpg) · [复现子模块](https://github.com/ncut-d1z/DifferentialEssentialMatrix/tree/7806c7428cef265a5b9b43fa25e00900ba49d553)
+**[IEEE 双栏论文 PDF（5 页）](paper/main.pdf)** · [LaTeX 源文件](paper/main.tex) · [参考文献](paper/references.bib) · [论文预览](paper/overview.jpg) · [复现子模块](https://github.com/ncut-d1z/DifferentialEssentialMatrix/tree/7806c7428cef265a5b9b43fa25e00900ba49d553)
 
 ## 主要结果
 
