@@ -1,0 +1,40 @@
+\section{A gain without a fitted table}
+\subsection{Which moments can the sensor identify?}
+For a fixed scene, stack pixel-rate errors in point order as $\epsilon\in\R^{2N}$ with zero mean and covariance $\Sigma$. A single disagreement determines neither the individual errors nor their moments. For example, adding a common random offset to both errors preserves $\delta$. Instead we differentiate both estimates with respect to the \emph{same} observations. This determines their local conditional covariance given the scene. The conditional population in a bin of observed features is different.
+
+Fix a nominal unit direction $x$ and its chart $F$. For each estimate $h_i$, let $J_i$ differentiate $L_x(h_i)$ with the chart held fixed. At a regular clean solution $x=h_0=h_*=d$, the first-order error of the moving residual $L_{h_0}(h_i)-L_{h_0}(d)$ also equals $F\,{\rm d}h_i$. The two base-point terms cancel and the frame derivative multiplies zero. Thus, to first order in the errors,
+\begin{equation}
+ \begin{bmatrix}A&C\\ C\T&B_*\end{bmatrix}
+ \simeq J\Sigma J\T,\qquad J=\begin{bmatrix}J_0\\ J_*\end{bmatrix}.
+ \label{eq:joint}
+\end{equation}
+For nonzero error means $b_i$, the exact second moment adds $b_i b_j\T$ to the corresponding centered block. Equation~\eqref{eq:joint} cannot predict that term from the linearization alone. At inference we evaluate the Jacobians at the observations and freeze the chart at their $v_0$. This plug-in calculation does not differentiate unknown truth or require a learned table.
+
+\subsection{Derivatives on a fixed branch}
+Write $H=[B\ D]$, $M=H\T H$ and let $e$ be the signed unit right singular vector for the smallest singular value, with $Me=\mu e$. Denote differentials by a dot in this subsection. For a perturbation $(a_i,b_i)$ in pixels per frame, the first three entries of row $i$ of $\dot H$ are $(-b_i,a_i,x_i b_i-y_i a_i)/f$ and the remaining six vanish. With a simple minimum and $e\T\dot e=0$, projection of the differentiated eigenproblem yields
+\begin{align}
+ \dot e&=-(M-\mu I)^\dagger(\dot H\T H+H\T\dot H)e,\\
+ \dot g&=(I-g[x\T\ \ 0_{1\times6}])\dot e/c ,
+\end{align}
+where $c=\norm{e_{1:3}}$, $g=e/c$ and $x=g_{1:3}$. We retain the term involving $He$ at a noisy solution. The first three entries of $\dot g$ give $\dot x$. Unpack the last six symmetrically as $\dot S$.
+
+For ordered simple eigenpairs $(l_i,p_i)$ of the raw symmetric block, differentiation gives
+\begin{align}
+ \dot l_i&=p_i\T\dot S p_i,\qquad
+ \dot p_i=\sum_{j\ne i}p_j\frac{p_j\T\dot S p_i}{l_i-l_j}.
+\end{align}
+Set $u=\max(l_1,0)$ and $w=\min(l_3,0)$. Differentiate
+$\sigma_1=(2u+l_2-w)/3$ and $\sigma_3=(2w+l_2-u)/3$ on the active branches. A clipped extreme has zero derivative. Choose the signs of $p_1,p_3$ once as in~\eqref{eq:bisector}. With $\alpha=\sqrt{-\sigma_3/\lambda}$ and $\beta=\sqrt{\sigma_1/\lambda}$,
+\begin{align}
+ \dot\alpha&=\tfrac{\alpha}{2}(\dot\sigma_3/\sigma_3-\dot\lambda/\lambda),\\
+ \dot\beta&=\tfrac{\beta}{2}(\dot\sigma_1/\sigma_1-\dot\lambda/\lambda),\\
+ \dot v^{*}&=\dot\alpha p_1+\alpha\dot p_1+\dot\beta p_3+\beta\dot p_3 .
+\end{align}
+For $t=x\T h$, $s=\sqrt{1-t^2}$ and $\phi=\arccos t$, the final derivative at a fixed anchor is
+\begin{equation}
+ D_h L_x=\frac{\phi}{s}F+
+   \frac{\phi t-s}{s^3}(Fh)x\T .
+\end{equation}
+Its tangent limit at $h=x$ is $F$. Apply the chain to the $2N$ coordinate perturbations to obtain $J$. We keep $v_0$ when the observed differentiable branch cannot be resolved. If Ma's sign or candidate is ambiguous the pair itself fails. A noisy observation can have a simple spectrum even at a degenerate true motion. Its local derivative gives no guarantee across a branch change.
+
+We use the same relative ridge and singular-value cap as for the table. Scaling $\Sigma$ by any positive constant scales both sides of the normal equations equally, so the common variance cancels. Noise anisotropy and correlations remain relevant. The reported estimates use $\Sigma=I$ in pixel units. No test label or simulated moment enters this gain.

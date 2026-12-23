@@ -1,0 +1,42 @@
+\section{Fixed-noise comparisons and propagation checks}
+\subsection{Reading the bias curves}
+Following Sec.~3.1 of~\cite{ma}, we take the angle of the arithmetic vector mean to truth. Reference plots show the first block, with pointwise 10th--90th percentiles over 20 blocks. In the $15^\circ$, 2 px example, all 200 symmetric estimates in each block have equal weight. The first bias is $4.203^\circ$, the largest of 20, above the 95th percentile of $3.847^\circ$. Deleting any one first-block observation leaves at least $3.901^\circ$. The average of the block angles is $2.403^\circ$. Pooling all 4,000 vectors before taking the angle gives $1.268^\circ$. These operations differ because the angle is nonlinear.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{figures/propagation.pdf}
+\caption{At one pixel per frame, panels (a) and (b) pool the successful trials for each speed ratio. Panel (c) reuses the angular sweep at that noise level, including a zero-angle control. The symmetric curve exceeds the plotted range in (c). Panel (d) compares predicted and sampled joint covariances on a fixed cloud. Numbers in its legend are speed ratios.}
+\label{fig:prop}
+\end{figure*}
+
+\subsection{Varying translation at one pixel per frame}
+We fix $+X$ rotation at one degree per frame and increase $+Y$ translation, following the axes of Figs.~3 and 4 of~\cite{ma}. We scan $R=0.25,0.50,\ldots,10$, with 20 independent blocks of 500 draws. Each block reuses its point clouds and noise across ratios. Of 400,000 attempts, 2,145 fail the sign vote. For rotation we average the angular velocity vectors before taking the angle to $+X$. The pooled translation and rotation results below condition on successful pairs.
+
+\begin{table}[t]
+\caption{Pooled directional bias (degrees) and mean per-trial translation error (degrees) for $+Y$ translation.}
+\label{tab:ratios}
+\centering\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Bias}&\multicolumn{3}{c}{Mean error}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$R$ & $v_0$ & $\vs$ & $\omega$ & $v_0$ & Table & Propagated\\
+\midrule
+0.25 &22.773 &9.005 &0.089 &88.397 &89.422 &88.491\\
+1 &0.319 &0.052 &0.111 &22.702 &14.017 &11.435\\
+1.25 &0.172 &0.230 &0.079 &11.319 &5.953 &5.156\\
+2.5 &0.021 &0.089 &0.032 &3.056 &1.766 &1.474\\
+5 &0.007 &0.105 &0.032 &1.388 &1.135 &0.709\\
+10 &0.003 &0.108 &0.033 &0.679 &0.904 &0.352\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The skew direction benefits most from increasing translation. Its clean projected design in~\eqref{eq:first} scales with $R$, hence its first-order error for fixed flow noise scales as $1/R$. This local explanation breaks down at weak translation. At $R=0.25$ the mean unit vector has length 0.030. The direction of such a mean is unstable. Rotation bias varies nonmonotonically. Its mean per-trial angular error drops from $16.75^\circ$ at $R=1$ to $9.27^\circ$ at $R=5$ and stays near $9.3^\circ$ at larger ratios. The fusion step leaves rotation unchanged.
+
+The propagated gain reduces mean angular error relative to $v_0$ at 39 of 40 ratios. The corresponding pointwise paired intervals exclude zero. At $R=0.25$ the reduction is $-0.095^\circ$ with interval $[-0.200,0.010]$ degrees. Bias falls at only 14 ratios (Fig.~\ref{fig:prop}). A small angular bias can coexist with poor individual estimates. At $R=5$, suppressing the propagated cross block raises mean error from $0.709^\circ$ to $1.161^\circ$.
+
+Across the 36 reference angles at 1 px, 144,000 paired cases give mean errors of $1.4065^\circ$ for $v_0$, $1.1812^\circ$ for the table, $0.8812^\circ$ for propagation and $1.7013^\circ$ for propagation without $C$. Angles share draws, so this is a descriptive average. On 20,000 fresh independent isotropic-axis attempts per ratio at $R=1,2.5,5$, the propagated means are $17.892^\circ$, $2.829^\circ$, $1.176^\circ$ compared to $18.959^\circ$, $3.290^\circ$, $1.354^\circ$ for $v_0$. At $R=1$ the fitted table does better at $17.437^\circ$. Only that ratio has failed pairs (72).
+
+\subsection{Does the covariance predict spread?}
+Across 15 fields, central differences at $10^{-4}$ px give a maximum relative Frobenius discrepancy of $3.8\times10^{-8}$ for $J$. Separately, we hold a cloud fixed and perturb its clean flow 20,000 times per setting. We compare~\eqref{eq:joint} evaluated at clean flow with the centered sample covariance of paired log coordinates in the same fixed chart. At $R=5$ and 0.1 px, the relative discrepancy is 0.53\% for the joint matrix and 0.74\% for $C$. For a dense covariance coupling points and image axes, the corresponding errors are 0.45\% and 0.67\%. At 1 px with independent errors the joint discrepancy reaches 28.8\% at $R=5$ and 97.9\% at $R=1$ (19,642 successful pairs). This diagnostic concerns one cloud. A useful direction correction does not establish calibrated uncertainty.

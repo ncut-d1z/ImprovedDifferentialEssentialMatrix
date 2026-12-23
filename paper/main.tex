@@ -18,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-A differential essential matrix yields two estimates of translation direction from a single optical flow field. We ask when the less accurate estimate can improve the more accurate one. Eliminating the quadratic image terms explains the first-order insensitivity of the skew estimate to rotation under fixed flow noise. The symmetric decomposition instead contains square roots of projected eigenvalues that vanish at collinearity. We measure the dependence of the two errors across 36 motion angles. A calibrated matrix gain then uses their signed disagreement in a common tangent plane. On 288,000 fresh synthetic trials at a center-point speed ratio of five, the mean angular error falls from $1.536^\circ$ to $1.330^\circ$. Omitting the cross moment increases it to $1.736^\circ$. The gain is small at collinearity and can reverse under other motion distributions. The study distinguishes the local mechanism from empirical performance under a specified calibration.
+A differential essential matrix yields two estimates of translation direction from a single optical flow field. We ask when the less accurate estimate can improve the more accurate one. Eliminating the quadratic image terms explains the first-order insensitivity of the skew estimate to rotation under fixed flow noise. The symmetric decomposition instead contains square roots of projected eigenvalues that vanish at collinearity. We measure the dependence of the two errors across 36 motion angles. A calibrated matrix gain then uses their signed disagreement in a common tangent plane. On 288,000 fresh synthetic trials at a center-point speed ratio of five, the mean angular error falls from $1.536^\circ$ to $1.330^\circ$. Omitting the cross moment increases it to $1.736^\circ$. The gain is small at collinearity and can reverse under other motion distributions. A second gain propagates flow covariance through both estimates without a fitted table. At one pixel per frame it reduces mean angular error relative to the skew estimate at 39 of 40 speed ratios, yet reduces the bias of the mean direction at only 14.
 \end{abstract}
 \begin{IEEEkeywords}
 egomotion, optical flow, differential essential matrix, correlated estimates, directional statistics
@@ -31,7 +31,7 @@ The practical question is whether throwing away the second direction also discar
 
 Heeger and Jepson~\cite{heeger} use subspaces to constrain rigid motion. Tian, Tomasi, and Heeger~\cite{tian} compare motion algorithms across scene and noise conditions, emphasizing the importance of the test regime. MacLean~\cite{maclean} studies translation bias in subspace methods. Armangu\'e \emph{et al.}~\cite{review} survey differential epipolar formulations and motion constraints. Our focus is the pair of estimates internal to the construction in~\cite{ma}. The dependence problem is related to correlated track fusion~\cite{bar}, although the two directions here share both measurements and a discrete candidate choice.
 
-We derive a first-order invariance of the skew estimate and identify a square-root sensitivity of the symmetric decomposition at collinearity. We then calibrate a two-dimensional signed correction from paired errors. We compare this correction with equal weighting, an independence approximation, and a scalar gain. Our evidence is restricted to simulations. The reference code and the data underlying the geometric analysis are pinned at a specific revision~\cite{reference}.
+We derive a first-order invariance of the skew estimate and identify a square-root sensitivity of the symmetric decomposition at collinearity. We then calibrate a two-dimensional signed correction from paired errors. We compare this correction with equal weighting, an independence approximation, and a scalar gain. We also derive and test a scene-specific gain from a joint flow Jacobian. Our evidence is restricted to simulations. The reference code and the data underlying the geometric analysis are pinned at a specific revision~\cite{reference}.
 
 \section{One fit, two directions}
 \subsection{Image rates and the linear estimate}
@@ -135,6 +135,8 @@ This identity follows from~\eqref{eq:S} on exact data. We use absolute alignment
 
 Each of the $7\times3\times4\times4\times2=672$ bins stores empirical second moments of the paired chart residuals. Below 100 accepted training pairs we retain $x$. Otherwise we replace $G$ by $G+0.005\tr(G)I$, use zero gain if $\tr(G)<10^{-14}$, and cap the two singular values of the gain at one. Thus $\norm{z}\leq\norm{\delta}\leq\pi/2$ by candidate selection. These safeguards change the exact optimum in~\eqref{eq:gain}. A lookup, two-dimensional multiplication and exponential map follow the linear fit and the extra thin QR. For fixed matrix widths, operation count grows linearly with the point count.
 
+\input{propagation}
+
 \section{Experimental protocol}
 \subsection{Reproducing Fig.~8 and varying the angle}
 The reference repository~\cite{reference} draws 50 calibrated points independently and uniformly on a square image with 512 pixels per side, $60^\circ$ horizontal and vertical fields of view, and independent uniform depth $Z\in[100,400]$ in focal lengths. The focal length in pixels is $256/\tan 30^\circ$. Flow noise is independent Gaussian in both image coordinates, with standard deviation $\eta_{\rm px}=0,0.1,\ldots,2$ pixels per frame. Image positions are exact. Bias is the angle between the mean estimate and truth. Sensitivity is the sample standard deviation of angles to the mean direction. Our primary accuracy measure is the mean of per-trial angles to truth. All three are in degrees.
@@ -223,10 +225,12 @@ For $+Y$ translation and $+X$ rotation at $R=1$, the two image rates at the refe
 
 At $R=2.5$ on isotropic axes the mean error still increases by $0.054^\circ$ despite broadening calibration. At $R=5$ the interval includes zero for isotropic axes despite the clear gain in the lateral sweep. The calibration mixture favors lateral motion. Its conditional moments need not match those of a purely isotropic population.
 
+\input{ratio_results}
+
 \section{Discussion and conclusion}
 Eliminating quadratic image terms explains the first-order insensitivity of $v_0$ to rotation. The half-angle factors explain why $\vs$ can be much noisier near collinearity. Despite this asymmetry, signed disagreement yields a useful correction in the lateral sweep. Transfer to isotropic axes remains uneven.
 
-The shared sign vote limits recovery from sign errors. These simulations exclude position noise, outliers, temporal differencing, moving objects and real flow correlations. Testing new optics and depth ranges, measuring calibration variability and validating a gate on target-domain data are priorities for future work.
+The shared sign vote limits recovery from sign errors. The local alternative removes the need for simulated calibration, but its covariance deteriorates at finite noise. These simulations exclude position noise, outliers, temporal differencing, moving objects and real flow correlations. Testing new optics and depth ranges, measuring calibration variability and validating a gate on target-domain data are priorities for future work.
 
 
 \emph{Code and data} \url{https://github.com/ncut-d1z/ImprovedDifferentialEssentialMatrix}, with~\cite{reference} pinned as a submodule.
